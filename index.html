@@ -46,6 +46,8 @@ textarea{height:120px;font-size:12px}
 button:disabled{opacity:.3}.bx input{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);margin-bottom:8px}.g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:20;padding:20px}.bx{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:18px;max-width:340px;width:100%}.bx p{margin:0 0 14px}
 .card>input{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);margin-bottom:8px}
+.rec{font-size:13px;margin:6px 0 0;padding:8px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--ln)}
+.row.c,.hd.c{grid-template-columns:28px 1fr 56px 56px 56px 44px}
 </style>
 </head>
 <body>
@@ -57,9 +59,9 @@ button:disabled{opacity:.3}.bx input{width:100%;font:inherit;padding:10px;border
 <script>
 var R={
 pull:{n:"Pull Day",e:"🧲",m:"25–30 menit",warm:"Pemanasan: 1 set Lat Pulldown 10–15 kg, 12 repetisi santai.",tips:["Sisakan 3–4 repetisi sebelum gagal otot.","Menara kabel penuh? Tukar Face Pull dengan Wide-Grip Cable Row 15–20 kg.","Jika hanya 1 hari sebelum leg day, ambil 1 set saja untuk Biceps Curl dan Reverse Curl."],
-ex:[["Lat Pulldown",2,12,15,"20–30 kg",20,60],["Cable Row",2,12,15,"20–30 kg",20,60],["Cable Face Pull (Rope)",2,12,15,"5–10 kg",5,60],["Dumbbell Shrug",2,12,15,"6–10 kg per tangan",6,60],["Biceps Curl (DB/Cable)",2,12,15,"DB 4–6 kg / Cable 5–10 kg",4,60],["Reverse Curl (DB/Cable)",2,12,15,"DB 3–5 kg / Cable 5–10 kg",3,60]]},
+ex:[["Lat Pulldown",2,12,15,"20–30 kg",20,60],["Cable Row",2,12,15,"20–30 kg",20,60],["Cable Face Pull (Rope)",2,12,15,"5–10 kg",5,60],["Dumbbell Shrug",2,12,15,"6–10 kg per tangan",6,60],["Biceps Curl (DB/Cable)",2,12,15,"DB 4–6 kg / Cable 5–10 kg",4,60],["Reverse Curl (DB/Cable)",2,12,15,"DB 3–5 kg / Cable 5–10 kg",3,60],["Treadmill",1,10,10,"Kardio: 10 menit · incline 9% · 3,5 km/jam",3.5,0,"c",9]]},
 push:{n:"Push Day",e:"💥",m:"25–30 menit",warm:"Pemanasan: 1 set Incline DB Press 2–3 kg per tangan, 12 repetisi santai.",tips:["Sisakan 3–4 repetisi sebelum gagal otot.","Shoulder Press: telapak saling berhadapan (neutral grip).","Beri jeda minimal 1–2 hari antara push day dan leg day."],
-ex:[["Incline DB Press (30°)",2,10,12,"5–8 kg per tangan",5,60],["Flat DB Press",2,10,12,"5–8 kg per tangan",5,60],["Machine Chest Fly",2,12,15,"10–15 kg",10,60],["Seated Lateral Raise",2,12,15,"2–4 kg per tangan",2,60],["Seated DB Shoulder Press",2,10,12,"4–6 kg per tangan",4,60],["Cable Triceps Pushdown",2,12,15,"5–10 kg",5,60]]},
+ex:[["Incline DB Press (30°)",2,10,12,"5–8 kg per tangan",5,60],["Flat DB Press",2,10,12,"5–8 kg per tangan",5,60],["Machine Chest Fly",2,12,15,"10–15 kg",10,60],["Seated Lateral Raise",2,12,15,"2–4 kg per tangan",2,60],["Seated DB Shoulder Press",2,10,12,"4–6 kg per tangan",4,60],["Cable Triceps Pushdown",2,12,15,"5–10 kg",5,60],["Treadmill",1,10,10,"Kardio: 10 menit · incline 9% · 3,5 km/jam",3.5,0,"c",9]]},
 legs:{n:"Leg Day",e:"🦵",m:"20–25 menit",warm:"Pemanasan: 1 set Smith Squat palang kosong, 10 repetisi santai.",tips:["Sisakan 3–4 repetisi, jangan sampai gagal otot.","Beban Smith: palang kosong sampai total pelat 5–10 kg."],
 ex:[["Smith Machine Squat",2,10,12,"Palang kosong–10 kg pelat",0,90],["Smith Machine RDL",2,10,12,"Palang kosong–10 kg pelat",0,90],["Leg Extension",2,12,15,"10–20 kg",10,60],["Seated Leg Curl",2,12,15,"10–20 kg",10,60],["Standing Calf Raise (Smith)",2,12,15,"Palang kosong–10 kg pelat",0,60]]}
 };
@@ -75,14 +77,29 @@ function fd(t){return new Date(t).toLocaleDateString("id-ID",{day:"numeric",mont
 function ft(t){return new Date(t).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",hour12:false})}
 function last(name){for(var i=S.sessions.length-1;i>=0;i--){var e=S.sessions[i].ex.filter(function(x){return x.n==name})[0];if(e&&e.sets.length)return e.sets}return null}
 function maxKg(name,upto){var m=0;S.sessions.forEach(function(s,i){if(upto!=null&&i>=upto)return;s.ex.forEach(function(e){if(e.n==name)e.sets.forEach(function(t){if(t.kg>m)m=t.kg})})});return m}
-function start(k){var r=R[k];S.cur={k:k,t:Date.now(),ex:r.ex.map(function(e){var l=last(e[0]),a=[];for(var i=0;i<e[1];i++){var p=l&&(l[i]||l[l.length-1]);a.push({kg:p?p.kg:e[5],reps:p?p.reps:e[3],done:false})}return{n:e[0],sets:a}})};var o=(S.order||{})[k];if(o)S.cur.ex.sort(function(a,b){return (o.indexOf(a.n)<0?99:o.indexOf(a.n))-(o.indexOf(b.n)<0?99:o.indexOf(b.n))});save();tab="home";render()}
+function hs(n){var o=[];for(var i=S.sessions.length-1;i>=0&&o.length<2;i--){var x=S.sessions[i].ex.filter(function(y){return y.n==n})[0];if(x&&x.sets.length&&x.sets[0].kg!==undefined)o.push(x.sets)}return o}
+function inc(n){return /DB|Dumbbell|Curl|Raise|Shrug/i.test(n)?1:2.5}
+function mxw(L){return Math.max.apply(null,L.map(function(s){return s.kg}))}
+function mnr(L,w){return Math.min.apply(null,L.filter(function(s){return s.kg==w}).map(function(s){return s.reps}))}
+function rec(e){var n=e[0],lo=e[2],hi=e[3],h=hs(n),d=inc(n);
+if(!h.length)return{kg:e[5],reps:hi,t:"Sesi pertama: mulai "+e[5]+" kg, target "+lo+"–"+hi+" rep."};
+var w=mxw(h[0]),mn=mnr(h[0],w);
+if(mn>=hi)return{kg:w+d,reps:lo,t:"Naik: "+w+" → "+(w+d)+" kg, target "+lo+" rep (semua set terakhir mencapai "+hi+" rep)."};
+if(mn>=lo)return{kg:w,reps:Math.min(hi,mn+1),t:"Tetap "+w+" kg, coba "+Math.min(hi,mn+1)+" rep per set (terakhir "+mn+" rep)."};
+var low2=false;if(h[1]){var w2=mxw(h[1]);low2=w2==w&&mnr(h[1],w2)<lo}
+if(low2&&w-d>=0)return{kg:w-d,reps:hi,t:"Turun: "+w+" → "+(w-d)+" kg. Dua sesi berturut-turut di bawah "+lo+" rep."};
+return{kg:w,reps:lo,t:"Tetap "+w+" kg, kejar minimal "+lo+" rep (terakhir "+mn+" rep)."}}
+function bw(){var v=parseFloat(cfg().bw);return v>0?v:70}
+function kcal(ex,dur){var w=bw(),cm=0,k=0;ex.forEach(function(e){if(e.sets[0]&&e.sets[0].min!==undefined)e.sets.forEach(function(s){var sp=s.spd*1000/60,v=0.1*sp+1.8*sp*(s.inc/100)+3.5;k+=v*w/1000*5*s.min;cm+=s.min})});
+k+=3.5*w*Math.max(0,Math.min(dur,120)-cm)/60;return Math.round(k)}
+function start(k){var r=R[k];S.cur={k:k,t:Date.now(),ex:r.ex.map(function(e){var a=[];if(e[7]=="c"){a=[{min:e[2],inc:e[8],spd:e[5],done:false}]}else{var q=rec(e);for(var i=0;i<e[1];i++)a.push({kg:q.kg,reps:q.reps,done:false})}return{n:e[0],sets:a}})};var o=(S.order||{})[k];if(o)S.cur.ex.sort(function(a,b){return (o.indexOf(a.n)<0?99:o.indexOf(a.n))-(o.indexOf(b.n)<0?99:o.indexOf(b.n))});save();tab="home";render()}
 function setv(i,j,f,v){S.cur.ex[i].sets[j][f]=parseFloat(v)||0;save()}
-function tog(i,j){var s=S.cur.ex[i].sets[j];s.done=!s.done;save();if(s.done){startRest(meta(S.cur.k,S.cur.ex[i].n)[6])}render()}
+function tog(i,j){var s=S.cur.ex[i].sets[j];s.done=!s.done;save();if(s.done){var rs=(meta(S.cur.k,S.cur.ex[i].n)||[])[6];if(rs>0)startRest(rs)}render()}
 function addSet(i){var a=S.cur.ex[i].sets,l=a[a.length-1];a.push({kg:l.kg,reps:l.reps,done:false});save();render()}
 function delSet(i){var a=S.cur.ex[i].sets;if(a.length>1)a.pop();save();render()}
-function finish(){var c=S.cur,prs=0,ex=[];c.ex.forEach(function(e){var d=e.sets.filter(function(s){return s.done}).map(function(s){return{kg:s.kg,reps:s.reps}});if(d.length){var pm=maxKg(e.n);var mx=Math.max.apply(null,d.map(function(s){return s.kg}));if(mx>pm&&pm>0)prs++;ex.push({n:e.n,sets:d})}});
+function finish(){var c=S.cur,prs=0,ex=[];c.ex.forEach(function(e){var d=e.sets.filter(function(s){return s.done}).map(function(s){return s.min!==undefined?{min:s.min,inc:s.inc,spd:s.spd}:{kg:s.kg,reps:s.reps}});if(d.length){var pm=maxKg(e.n);var mx=Math.max.apply(null,d.map(function(s){return s.kg}));if(mx>pm&&pm>0)prs++;ex.push({n:e.n,sets:d})}});
 if(!ex.length){ask("Belum ada set yang dicentang. Buang sesi ini?",function(){S.cur=null;save();stopRest();render()});return}
-S.sessions.push({t:c.t,k:c.k,dur:Math.round((Date.now()-c.t)/60000),ex:ex});pushSess(S.sessions[S.sessions.length-1]);S.cur=null;save();stopRest();toast(prs?"Selesai! 🏆 "+prs+" rekor baru":"Sesi tersimpan ✅");tab="hist";render()}
+var du=Math.round((Date.now()-c.t)/60000),kc=kcal(ex,du);S.sessions.push({t:c.t,k:c.k,dur:du,kcal:kc,bw:bw(),ex:ex});pushSess(S.sessions[S.sessions.length-1]);S.cur=null;save();stopRest();toast((prs?"Selesai! 🏆 "+prs+" rekor baru":"Sesi tersimpan ✅")+" · ~"+kc+" kkal");tab="hist";render()}
 function cancel(){ask("Buang sesi yang sedang berjalan?",function(){S.cur=null;save();stopRest();render()})}
 function delSess(i){ask("Hapus sesi ini?",function(){var x=S.sessions.splice(i,1)[0];if(DB&&x)DB.doc("sessions/"+x.t).delete().catch(function(){});save();render()})}
 function meta(k,n){return R[k].ex.filter(function(e){return e[0]==n})[0]||((S.cur&&S.cur.xm)||[]).filter(function(e){return e[0]==n})[0]}
@@ -95,7 +112,7 @@ var s=Math.max(1,parseInt($("xs").value)||2),a=parseInt($("xa").value)||10,b=Mat
 if(c.ex.some(function(e){return e.n==n})){toast("Gerakan sudah ada");return}
 var e=[n,s,a,b,kg+" kg",kg,rs];
 if(!meta(c.k,n)){if($("xp").checked){S.extra=S.extra||{};(S.extra[c.k]=S.extra[c.k]||[]).push(e);R[c.k].ex.push(e);if(S.order&&S.order[c.k])S.order[c.k].push(n)}else{(c.xm=c.xm||[]).push(e)}}
-var l=last(n),sets=[];for(var i=0;i<s;i++){var p=l&&(l[i]||l[l.length-1]);sets.push({kg:p?p.kg:kg,reps:p?p.reps:b,done:false})}
+var q=rec(e),sets=[];for(var i=0;i<s;i++)sets.push({kg:q.kg,reps:q.reps,done:false})
 c.ex.push({n:n,sets:sets});$("dlg").innerHTML="";save();pushPrefs();render()}
 function rtForm(){$("dlg").innerHTML='<div class="ov"><div class="bx"><h2>Latihan baru</h2><p class="mu">Contoh: Upper Body, Core, Cardio. Gerakannya ditambah saat latihan.</p><input id="rn" placeholder="Nama latihan"><div style="display:flex;gap:8px"><button style="flex:1" onclick="ans(0)">Batal</button><button class="p" style="flex:1" onclick="addRt()">Buat</button></div></div></div>'}
 function addRt(){var n=$("rn").value.trim();if(!n){toast("Isi nama latihan");return}var k="c"+Date.now();S.rt=S.rt||{};S.rt[k]={n:esc(n),e:"⭐",m:"bebas",warm:"",tips:[],ex:[]};R[k]=S.rt[k];$("dlg").innerHTML="";save();pushPrefs();start(k)}
@@ -110,11 +127,16 @@ function beep(){try{navigator.vibrate&&navigator.vibrate([300,120,300])}catch(e)
 /* views */
 function vHome(){var h="<h1>Gym Tracker Aldho</h1>";
 if(S.cur){var c=S.cur,r=R[c.k];h+='<div class="card"><h2>'+r.e+" "+r.n+'</h2><div class="mu">'+esc(r.warm)+'</div></div>';
-c.ex.forEach(function(e,i){var m=meta(c.k,e.n),l=last(e.n),pm=maxKg(e.n);
-h+='<div class="card"><div style="display:flex;align-items:center;gap:6px"><h2 style="flex:1">'+esc(e.n)+'</h2><button '+(i?'':'disabled ')+'onclick="mv('+i+',-1)">↑</button><button '+(i<c.ex.length-1?'':'disabled ')+'onclick="mv('+i+',1)">↓</button></div><div class="mu">'+m[1]+" set × "+m[2]+"–"+m[3]+" rep · "+esc(m[4])+" · istirahat "+m[6]+' dtk</div><div class="hd"><span>SET</span><span>SEBELUMNYA</span><span>KG</span><span>REPS</span><span>✓</span></div>';
+h+=!cfg().bw?'<p class="tip">Estimasi kalori memakai berat 70 kg. Isi berat badanmu di tab Backup agar lebih akurat.</p>':"";
+c.ex.forEach(function(e,i){var m=meta(c.k,e.n)||[e.n,e.sets.length,0,0,"",0,0],cd=m[7]=="c",l=last(e.n);
+h+='<div class="card"><div style="display:flex;align-items:center;gap:6px"><h2 style="flex:1">'+esc(e.n)+'</h2><button '+(i?'':'disabled ')+'onclick="mv('+i+',-1)">↑</button><button '+(i<c.ex.length-1?'':'disabled ')+'onclick="mv('+i+',1)">↓</button></div>';
+if(cd){h+='<div class="mu">'+esc(m[4])+'</div><div class="hd c"><span>SET</span><span></span><span>MNT</span><span>INCL %</span><span>KM/J</span><span>✓</span></div>';
+e.sets.forEach(function(s,j){h+='<div class="row c '+(s.done?"done":"")+'"><span class="mu" style="text-align:center">'+(j+1)+'</span><span></span><input type="number" inputmode="decimal" value="'+s.min+'" onchange="setv('+i+","+j+',\'min\',this.value)"><input type="number" inputmode="decimal" value="'+s.inc+'" onchange="setv('+i+","+j+',\'inc\',this.value)"><input type="number" inputmode="decimal" step="0.1" value="'+s.spd+'" onchange="setv('+i+","+j+',\'spd\',this.value)"><button class="chk" onclick="tog('+i+","+j+')">✓</button></div>'});
+h+='<div style="margin-top:10px"><button class="d" onclick="delEx('+i+')">Hapus gerakan</button></div></div>'}
+else{var q=rec(m);h+='<div class="mu">'+m[1]+" set × "+m[2]+"–"+m[3]+" rep · "+esc(m[4])+" · istirahat "+m[6]+' dtk</div><div class="rec">💡 '+q.t+'</div><div class="hd"><span>SET</span><span>SEBELUMNYA</span><span>KG</span><span>REPS</span><span>✓</span></div>';
 e.sets.forEach(function(s,j){var p=l&&l[j]?l[j].kg+"×"+l[j].reps:"–";
 h+='<div class="row '+(s.done?"done":"")+'"><span class="mu" style="text-align:center">'+(j+1)+'</span><span class="pv">'+p+'</span><input type="number" inputmode="decimal" step="0.5" value="'+s.kg+'" onchange="setv('+i+","+j+',\'kg\',this.value)"><input type="number" inputmode="numeric" value="'+s.reps+'" onchange="setv('+i+","+j+',\'reps\',this.value)"><button class="chk" onclick="tog('+i+","+j+')">✓</button></div>'});
-h+='<div style="margin-top:10px;display:flex;gap:8px"><button onclick="addSet('+i+')">+ Set</button><button class="d" onclick="delSet('+i+')">− Set</button><button class="d" onclick="delEx('+i+')">Hapus gerakan</button></div></div>'});
+h+='<div style="margin-top:10px;display:flex;gap:8px"><button onclick="addSet('+i+')">+ Set</button><button class="d" onclick="delSet('+i+')">− Set</button><button class="d" onclick="delEx('+i+')">Hapus gerakan</button></div></div>'}});
 h+='<button class="big" style="text-align:center" onclick="exForm()">+ Tambah gerakan</button>';h+='<button class="p big" style="text-align:center;background:var(--ok);color:#fff" onclick="finish()">Selesaikan latihan</button><button class="d" onclick="cancel()">Batalkan sesi</button>'}
 else{h+='<p class="mu">Pilih latihan hari ini:</p>';Object.keys(R).forEach(function(k){var r=R[k],ls=S.sessions.filter(function(s){return s.k==k}).pop();
 h+='<button class="big" onclick="start(\''+k+'\')"><h2>'+r.e+" "+r.n+'</h2><div class="mu">'+r.ex.length+" gerakan · "+r.m+(ls?" · terakhir "+fd(ls.t):" · belum pernah")+'</div></button>'});
@@ -123,10 +145,10 @@ return h}
 function vHist(){var h="<h1>Riwayat</h1>";if(!S.sessions.length)return h+'<p class="mu">Belum ada sesi tersimpan.</p>';
 for(var i=S.sessions.length-1;i>=0;i--){var s=S.sessions[i],r=R[s.k]||{n:s.k,e:"🏋️"},vol=0;
 h+='<div class="card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px"><h2>'+r.e+" "+r.n+'</h2><span class="mu">'+fd(s.t)+", "+ft(s.t)+" · "+s.dur+' mnt</span></div>';
-s.ex.forEach(function(e){var pr=e.sets.some(function(t){return t.kg>maxKg(e.n,i)&&maxKg(e.n,i)>0});e.sets.forEach(function(t){vol+=t.kg*t.reps});
-h+='<div class="tip"><b style="color:var(--tx)">'+esc(e.n)+"</b> "+(pr?'<span class="pr">🏆 PR</span>':"")+"<br>"+e.sets.map(function(t){return t.kg+"×"+t.reps}).join(" · ")+"</div>"});
-h+='<div class="mu" style="margin-top:6px">Volume: '+Math.round(vol)+' kg</div><button class="d" onclick="delSess('+i+')">Hapus</button></div>'}return h}
-function vProg(){var h="<h1>Progres</h1>",names={};S.sessions.forEach(function(s){s.ex.forEach(function(e){names[e.n]=1})});var ns=Object.keys(names);
+s.ex.forEach(function(e){var pr=e.sets.some(function(t){return t.kg>maxKg(e.n,i)&&maxKg(e.n,i)>0});e.sets.forEach(function(t){vol+=(t.kg||0)*(t.reps||0)});
+h+='<div class="tip"><b style="color:var(--tx)">'+esc(e.n)+"</b> "+(pr?'<span class="pr">🏆 PR</span>':"")+"<br>"+e.sets.map(function(t){return t.min!==undefined?t.min+" mnt · incline "+t.inc+"% · "+t.spd+" km/j":t.kg+"×"+t.reps}).join(" · ")+"</div>"});
+h+='<div class="mu" style="margin-top:6px">Volume: '+Math.round(vol)+' kg'+(s.kcal?' · 🔥 ~'+s.kcal+' kkal (berat '+(s.bw||70)+' kg)':'')+'</div><button class="d" onclick="delSess('+i+')">Hapus</button></div>'}return h}
+function vProg(){var h="<h1>Progres</h1>",names={};S.sessions.forEach(function(s){s.ex.forEach(function(e){if(e.sets[0]&&e.sets[0].kg!==undefined)names[e.n]=1})});var ns=Object.keys(names);
 if(!ns.length)return h+'<p class="mu">Selesaikan satu sesi dulu untuk melihat grafik.</p>';
 if(!selEx||!names[selEx])selEx=ns[0];
 h+='<select onchange="selEx=this.value;render()">'+ns.map(function(n){return"<option"+(n==selEx?" selected":"")+">"+esc(n)+"</option>"}).join("")+"</select>";
@@ -136,21 +158,21 @@ var W=320,H=160,x=function(i){return pts.length==1?W/2:20+i*(W-40)/(pts.length-1
 var d=pts.map(function(p,i){return x(i)+","+y(p.kg)}).join(" ");
 h+='<div class="card" style="margin-top:12px"><div class="mu">Beban terberat per sesi (kg)</div><svg viewBox="0 0 '+W+" "+H+'" style="width:100%"><polyline fill="none" stroke="var(--ac)" stroke-width="2.5" points="'+d+'"/>'+pts.map(function(p,i){return'<circle cx="'+x(i)+'" cy="'+y(p.kg)+'" r="4" fill="var(--ac)"/><text x="'+x(i)+'" y="'+(y(p.kg)-9)+'" font-size="10" text-anchor="middle" fill="var(--mu)">'+p.kg+"</text>"}).join("")+"</svg>";
 h+='<div class="pr">🏆 Rekor: '+maxKg(selEx)+' kg</div><div class="mu">'+pts.length+' sesi · terakhir '+fd(pts[pts.length-1].t)+'</div></div>';return h}
-function vSet(){return'<h1>Backup</h1><div class="card"><h2>Ekspor</h2><p class="mu">Salin teks ini dan simpan di catatan atau kirim ke dirimu sendiri.</p><textarea id="ex" readonly>'+esc(JSON.stringify({sessions:S.sessions,order:S.order,rt:S.rt,extra:S.extra}))+'</textarea><button class="p" style="margin-top:8px" onclick="cp()">Salin data</button></div><div class="card"><h2>Impor</h2><p class="mu">Tempel data backup, lalu tekan Pulihkan. Ini menggantikan riwayat saat ini.</p><textarea id="im"></textarea><button style="margin-top:8px" onclick="imp()">Pulihkan</button></div><div class="card"><h2>Sinkron ke Google Sheets</h2><p class="mu">Antrean: '+(S.q||[]).length+' sesi belum terkirim.</p><input id="cu" placeholder="URL Apps Script" value="'+esc(cfg().url||"")+'"><input id="ck" placeholder="Kata sandi" value="'+esc(cfg().key||"")+'"><button class="p" onclick="saveCfg()">Simpan dan kirim</button> <button onclick="qAll()">Kirim semua riwayat</button></div><p class="mu">Data juga tersimpan di browser HP ini.</p>'}
+function vSet(){return'<h1>Backup</h1><div class="card"><h2>Ekspor</h2><p class="mu">Salin teks ini dan simpan di catatan atau kirim ke dirimu sendiri.</p><textarea id="ex" readonly>'+esc(JSON.stringify({sessions:S.sessions,order:S.order,rt:S.rt,extra:S.extra}))+'</textarea><button class="p" style="margin-top:8px" onclick="cp()">Salin data</button></div><div class="card"><h2>Impor</h2><p class="mu">Tempel data backup, lalu tekan Pulihkan. Ini menggantikan riwayat saat ini.</p><textarea id="im"></textarea><button style="margin-top:8px" onclick="imp()">Pulihkan</button></div><div class="card"><h2>Sinkron ke Google Sheets</h2><p class="mu">Antrean: '+(S.q||[]).length+' sesi belum terkirim.</p><input id="cu" placeholder="URL Apps Script" value="'+esc(cfg().url||"")+'"><input id="ck" placeholder="Kata sandi" value="'+esc(cfg().key||"")+'"><input id="cb" type="number" inputmode="decimal" placeholder="Berat badan (kg), untuk estimasi kalori" value="'+esc(cfg().bw||"")+'"><button class="p" onclick="saveCfg()">Simpan dan kirim</button> <button onclick="qAll()">Kirim semua riwayat</button></div><p class="mu">Data juga tersimpan di browser HP ini.</p>'}
 function cp(){var t=$("ex");t.select();try{navigator.clipboard.writeText(t.value).then(function(){toast("Tersalin ✅")},function(){document.execCommand("copy");toast("Tersalin ✅")})}catch(e){document.execCommand("copy");toast("Tersalin ✅")}}
 function imp(){try{var a=JSON.parse($("im").value),o=Array.isArray(a)?{sessions:a}:a;if(!Array.isArray(o.sessions))throw 0;ask("Ganti data dengan "+o.sessions.length+" sesi?",function(){S.sessions=o.sessions;if(o.order)S.order=o.order;if(o.rt){S.rt=o.rt;Object.keys(o.rt).forEach(function(k){R[k]=o.rt[k]})}if(o.extra){S.extra=o.extra;Object.keys(o.extra).forEach(function(k){if(R[k])o.extra[k].forEach(function(e){if(!R[k].ex.some(function(x){return x[0]==e[0]}))R[k].ex.push(e)})})}save();toast("Data dipulihkan ✅");tab="hist";render()})}catch(e){toast("Data tidak valid")}}
 function render(){var v={home:vHome,hist:vHist,prog:vProg,set:vSet}[tab]();$("app").innerHTML=v;
 $("nav").innerHTML=[["home","🏋️","Latihan"],["hist","📅","Riwayat"],["prog","📈","Progres"],["set","💾","Backup"]].map(function(t){return'<button class="'+(tab==t[0]?"on":"")+'" onclick="tab=\''+t[0]+'\';render();scrollTo(0,0)"><div style="font-size:20px">'+t[1]+"</div>"+t[2]+"</button>"}).join("")}
 var DB=null,busy=false;
 function cfg(){try{return JSON.parse(localStorage.getItem(K+".cfg")||"{}")}catch(e){return{}}}
-function saveCfg(){try{localStorage.setItem(K+".cfg",JSON.stringify({url:$("cu").value.trim(),key:$("ck").value.trim()}))}catch(e){}toast("Pengaturan disimpan");flush()}
+function saveCfg(){try{localStorage.setItem(K+".cfg",JSON.stringify({url:$("cu").value.trim(),key:$("ck").value.trim(),bw:$("cb").value.trim()}))}catch(e){}toast("Pengaturan disimpan");flush()}
 function qAll(){S.q=S.sessions.map(function(s){return s.t});save();toast("Mengirim "+S.q.length+" sesi...");flush()}
 function pushPrefs(){}
 function pushSess(s){S.q=S.q||[];if(S.q.indexOf(s.t)<0)S.q.push(s.t);save();flush()}
 function flush(){var c=cfg();if(!c.url||busy||!S.q||!S.q.length||!navigator.onLine)return;busy=true;var t=S.q[0],s=S.sessions.filter(function(x){return x.t==t})[0];
 if(!s){S.q.shift();save();busy=false;return flush()}
 var dt=new Date(s.t),p=function(n){return("0"+n).slice(-2)};
-var body=JSON.stringify({key:c.key||"",t:s.t,d:dt.getFullYear()+"-"+p(dt.getMonth()+1)+"-"+p(dt.getDate()),h:p(dt.getHours())+":"+p(dt.getMinutes()),k:(R[s.k]||{n:s.k}).n,dur:s.dur,ex:s.ex});
+var body=JSON.stringify({key:c.key||"",t:s.t,d:dt.getFullYear()+"-"+p(dt.getMonth()+1)+"-"+p(dt.getDate()),h:p(dt.getHours())+":"+p(dt.getMinutes()),k:(R[s.k]||{n:s.k}).n,dur:s.dur,kcal:s.kcal||0,ex:s.ex});
 fetch(c.url,{method:"POST",body:body}).then(function(r){return r.json()}).then(function(j){busy=false;if(j.ok){S.q.shift();save();if(S.q.length)flush();else{toast("Tersinkron ke Sheets \u2705");if(tab=="set")render()}}else toast("Sheets menolak: "+(j.err||"?"))}).catch(function(){busy=false;toast("Belum terkirim, dicoba lagi nanti")})}
 load();render();flush();window.addEventListener("online",flush);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
