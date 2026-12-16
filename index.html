@@ -79,12 +79,17 @@ function ft(t){return new Date(t).toLocaleTimeString("id-ID",{hour:"2-digit",min
 function last(name){for(var i=S.sessions.length-1;i>=0;i--){var e=S.sessions[i].ex.filter(function(x){return x.n==name})[0];if(e&&e.sets.length)return e.sets}return null}
 function maxKg(name,upto){var m=0;S.sessions.forEach(function(s,i){if(upto!=null&&i>=upto)return;s.ex.forEach(function(e){if(e.n==name)e.sets.forEach(function(t){if(t.kg>m)m=t.kg})})});return m}
 function hs(n){var o=[];for(var i=S.sessions.length-1;i>=0&&o.length<2;i--){var x=S.sessions[i].ex.filter(function(y){return y.n==n})[0];if(x&&x.sets.length&&x.sets[0].kg!==undefined)o.push(x.sets)}return o}
-function inc(n){return /DB|Dumbbell|Curl|Raise|Shrug/i.test(n)?1:2.5}
+function inc(n,h,w){var db=/DB|Dumbbell/i.test(n),cb=/Cable|Pulldown|Machine|Extension|Leg Curl/i.test(n);
+if(/Smith/i.test(n))return 2.5;
+if(db&&cb){var a=[];(h||[]).forEach(function(L){L.forEach(function(x){a.push(x.kg)})});return a.every(function(x){return x%5==0})?5:(a.every(function(x){return x%2.5==0})?2.5:1)}
+if(cb)return 5;
+if(db||/Curl|Raise|Shrug/i.test(n))return w<5?1:2.5;
+return 2.5}
 function mxw(L){return Math.max.apply(null,L.map(function(s){return s.kg}))}
 function mnr(L,w){return Math.min.apply(null,L.filter(function(s){return s.kg==w}).map(function(s){return s.reps}))}
-function rec(e){var n=e[0],lo=e[2],hi=e[3],h=hs(n),d=inc(n);
+function rec(e){var n=e[0],lo=e[2],hi=e[3],h=hs(n),d=1;
 if(!h.length)return{kg:e[5],reps:hi,t:"Sesi pertama: mulai "+e[5]+" kg, target "+lo+"–"+hi+" rep."};
-var w=mxw(h[0]),mn=mnr(h[0],w);
+var w=mxw(h[0]),mn=mnr(h[0],w);d=inc(n,h,w);
 if(mn>=hi)return{kg:w+d,reps:lo,t:"Naik: "+w+" → "+(w+d)+" kg, target "+lo+" rep (semua set terakhir mencapai "+hi+" rep)."};
 if(mn>=lo)return{kg:w,reps:Math.min(hi,mn+1),t:"Tetap "+w+" kg, coba "+Math.min(hi,mn+1)+" rep per set (terakhir "+mn+" rep)."};
 var low2=false;if(h[1]){var w2=mxw(h[1]);low2=w2==w&&mnr(h[1],w2)<lo}
