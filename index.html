@@ -65,6 +65,7 @@ ex:[["Incline DB Press (30°)",2,10,12,"5–8 kg per tangan",5,60],["Flat DB Pre
 legs:{n:"Leg Day",e:"🦵",m:"20–25 menit",warm:"Pemanasan: 1 set Smith Squat palang kosong, 10 repetisi santai.",tips:["Sisakan 3–4 repetisi, jangan sampai gagal otot.","Beban Smith: palang kosong sampai total pelat 5–10 kg."],
 ex:[["Smith Machine Squat",2,10,12,"Palang kosong–10 kg pelat",0,90],["Smith Machine RDL",2,10,12,"Palang kosong–10 kg pelat",0,90],["Leg Extension",2,12,15,"10–20 kg",10,60],["Seated Leg Curl",2,12,15,"10–20 kg",10,60],["Standing Calf Raise (Smith)",2,12,15,"Palang kosong–10 kg pelat",0,60]]}
 };
+var SCH={1:"push",2:"pull",3:"legs",4:"push",5:"pull"};
 var K="gymlog.v1",S={sessions:[],cur:null},tab="home",rest=null,tick=null,selEx="";
 function load(){try{var d=JSON.parse(localStorage.getItem(K)||"null");if(d&&d.sessions)S=d}catch(e){}
 applyCustom()}
@@ -138,8 +139,8 @@ e.sets.forEach(function(s,j){var p=l&&l[j]?l[j].kg+"×"+l[j].reps:"–";
 h+='<div class="row '+(s.done?"done":"")+'"><span class="mu" style="text-align:center">'+(j+1)+'</span><span class="pv">'+p+'</span><input type="number" inputmode="decimal" step="0.5" value="'+s.kg+'" onchange="setv('+i+","+j+',\'kg\',this.value)"><input type="number" inputmode="numeric" value="'+s.reps+'" onchange="setv('+i+","+j+',\'reps\',this.value)"><button class="chk" onclick="tog('+i+","+j+')">✓</button></div>'});
 h+='<div style="margin-top:10px;display:flex;gap:8px"><button onclick="addSet('+i+')">+ Set</button><button class="d" onclick="delSet('+i+')">− Set</button><button class="d" onclick="delEx('+i+')">Hapus gerakan</button></div></div>'}});
 h+='<button class="big" style="text-align:center" onclick="exForm()">+ Tambah gerakan</button>';h+='<button class="p big" style="text-align:center;background:var(--ok);color:#fff" onclick="finish()">Selesaikan latihan</button><button class="d" onclick="cancel()">Batalkan sesi</button>'}
-else{h+='<p class="mu">Pilih latihan hari ini:</p>';Object.keys(R).forEach(function(k){var r=R[k],ls=S.sessions.filter(function(s){return s.k==k}).pop();
-h+='<button class="big" onclick="start(\''+k+'\')"><h2>'+r.e+" "+r.n+'</h2><div class="mu">'+r.ex.length+" gerakan · "+r.m+(ls?" · terakhir "+fd(ls.t):" · belum pernah")+'</div></button>'});
+else{var td=SCH[new Date().getDay()];h+='<p class="mu">'+(td?"Jadwal hari ini: <b>"+R[td].n+"</b>":"Hari ini jadwal istirahat")+" · Senin–Jumat: Push, Pull, Leg, Push, Pull</p>";Object.keys(R).forEach(function(k){var r=R[k],ls=S.sessions.filter(function(s){return s.k==k}).pop();
+h+='<button class="big" style="'+(k==td?'border:2px solid var(--ac)':'')+'" onclick="start(\''+k+'\')"><h2>'+r.e+" "+r.n+'</h2><div class="mu">'+(k==td?"⭐ Jadwal hari ini · ":"")+r.ex.length+" gerakan · "+r.m+(ls?" · terakhir "+fd(ls.t):" · belum pernah")+'</div></button>'});
 h+='<button class="big" style="text-align:center" onclick="rtForm()">+ Latihan baru</button><div class="card"><h2>Catatan</h2>';Object.keys(R).forEach(function(k){if(R[k].tips[0])h+='<div class="tip"><b>'+R[k].n+":</b> "+esc(R[k].tips[0])+"</div>"});h+="</div>"}
 return h}
 function vHist(){var h="<h1>Riwayat</h1>";if(!S.sessions.length)return h+'<p class="mu">Belum ada sesi tersimpan.</p>';
